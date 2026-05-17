@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Paper Summaries</title>
+<style>
+  :root{
+    --bg:#0e1117;--panel:#161b22;--ink:#e6edf3;--muted:#8b949e;
+    --accent:#4ade80;--accent2:#60a5fa;--border:#30363d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}
+  main{max-width:820px;margin:0 auto;padding:80px 32px 120px}
+  h1{font-size:42px;margin:0 0 8px;letter-spacing:-0.02em}
+  .lead{font-size:18px;color:var(--muted);margin:0 0 48px;line-height:1.55}
+  .card{
+    display:block;text-decoration:none;color:var(--ink);
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:22px 26px;margin:14px 0;
+    transition:transform .12s ease, border-color .12s ease;
+  }
+  .card:hover{border-color:var(--accent2);transform:translateY(-1px)}
+  .card h2{font-size:21px;margin:0 0 6px;letter-spacing:-0.01em}
+  .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .meta{font-size:12px;color:var(--muted);font-family:"JetBrains Mono","SF Mono",Menlo,monospace;letter-spacing:0.05em;text-transform:uppercase;margin-top:10px}
+  footer{margin-top:64px;color:var(--muted);font-size:13px}
+  a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Paper Summaries</h1>
+  <p class="lead">Slide-deck walkthroughs of papers I&rsquo;ve been digging into &mdash; methodology, data sources, and how to recreate the work.</p>
+
+  <a class="card" href="player-chemistry/">
+    <h2>Player Chemistry: Striving for a Perfectly Balanced Soccer Team</h2>
+    <p>Bransen &amp; Van Haaren (SciSports / KU Leuven) &middot; MIT Sloan Sports Analytics Conference 2020. Measuring and predicting offensive / defensive chemistry between any two soccer players, plus a MIP-based Team Builder.</p>
+    <div class="meta">22 slides &middot; soccer analytics &middot; VAEP &middot; CatBoost</div>
+  </a>
+
+  <footer>
+    Built with Claude Code. Source: <a href="https://github.com/stranger9977/paper-summaries">github.com/stranger9977/paper-summaries</a>
+  </footer>
+</main>
+</body>
+</html>

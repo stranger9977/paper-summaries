@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Player Chemistry — Bransen & Van Haaren (2020)</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root{
+    --bg:#0e1117;
+    --panel:#161b22;
+    --ink:#e6edf3;
+    --muted:#8b949e;
+    --accent:#4ade80;
+    --accent2:#60a5fa;
+    --warn:#fbbf24;
+    --border:#30363d;
+    --code:#0b0f14;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .deck{height:100vh;width:100vw;overflow:hidden;position:relative}
+  .slide{
+    position:absolute;inset:0;
+    padding:48px 72px 72px;
+    overflow-y:auto;
+    display:none;
+    flex-direction:column;
+    animation:fade .25s ease;
+  }
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:42px;margin:0 0 8px;line-height:1.15;letter-spacing:-0.02em}
+  h2{font-size:30px;margin:0 0 20px;letter-spacing:-0.01em;color:var(--ink)}
+  h3{font-size:18px;margin:0 0 8px;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:0.08em}
+  p,li{font-size:17px;line-height:1.55;color:var(--ink)}
+  .muted{color:var(--muted)}
+  .lead{font-size:20px;color:var(--muted);max-width:900px;margin:0 0 32px}
+  a{color:var(--accent2);text-decoration:none;border-bottom:1px dotted var(--accent2)}
+  a:hover{color:var(--accent);border-color:var(--accent)}
+  code,kbd{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--code);padding:2px 6px;border-radius:4px;border:1px solid var(--border);color:var(--accent)}
+  pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:18px 20px;overflow-x:auto;font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;color:#d1d5db}
+  pre code{background:none;border:none;padding:0;color:inherit}
+  .grid{display:grid;gap:20px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px 22px}
+  .card h3{margin-bottom:10px}
+  .pill{display:inline-block;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(96,165,250,0.12);color:var(--accent2);border:1px solid rgba(96,165,250,0.3);margin-bottom:18px}
+  .pill.green{background:rgba(74,222,128,0.10);color:var(--accent);border-color:rgba(74,222,128,0.3)}
+  .pill.amber{background:rgba(251,191,36,0.10);color:var(--warn);border-color:rgba(251,191,36,0.3)}
+  .formula{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent2);border-radius:8px;padding:14px 22px;margin:14px 0;overflow-x:auto}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:6px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em}
+  tbody tr:hover{background:rgba(255,255,255,0.02)}
+  .nav{
+    position:fixed;bottom:18px;right:24px;
+    display:flex;align-items:center;gap:14px;
+    background:var(--panel);border:1px solid var(--border);
+    padding:8px 14px;border-radius:999px;
+    font-size:13px;color:var(--muted);
+    user-select:none;z-index:10;
+  }
+  .nav button{
+    background:none;border:none;color:var(--ink);
+    font-size:18px;cursor:pointer;width:28px;height:28px;
+    border-radius:50%;display:grid;place-items:center;
+  }
+  .nav button:hover{background:rgba(255,255,255,0.08)}
+  .nav .count{font-variant-numeric:tabular-nums}
+  .progress{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,0.04);z-index:9}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .25s ease}
+  .footer-meta{position:fixed;bottom:24px;left:32px;font-size:12px;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase}
+  .kbd{display:inline-block;padding:2px 6px;border-radius:4px;background:var(--code);border:1px solid var(--border);font-size:12px;font-family:"JetBrains Mono",monospace;color:var(--muted)}
+  .pitch{
+    background:linear-gradient(180deg,#1a4d2e 0%,#2d6b44 100%);
+    border:1px solid var(--border);border-radius:8px;
+    aspect-ratio: 16/10;position:relative;
+    margin:8px 0;
+  }
+  .pos{
+    position:absolute;background:rgba(0,0,0,0.55);color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;transform:translate(-50%,-50%);
+  }
+  ol.steps{counter-reset:step;list-style:none;padding:0}
+  ol.steps > li{counter-increment:step;padding-left:48px;position:relative;margin:18px 0}
+  ol.steps > li::before{
+    content:counter(step);
+    position:absolute;left:0;top:-2px;
+    width:32px;height:32px;border-radius:50%;
+    background:rgba(96,165,250,0.12);color:var(--accent2);
+    border:1px solid rgba(96,165,250,0.3);
+    display:grid;place-items:center;font-weight:700;font-size:15px;
+    font-family:"JetBrains Mono",monospace;
+  }
+  .title-slide{justify-content:center}
+  .title-slide h1{font-size:64px;letter-spacing:-0.03em}
+  .title-slide .sub{font-size:22px;color:var(--muted);max-width:780px;margin-top:14px}
+  .title-slide .auth{margin-top:48px;color:var(--muted);font-size:15px}
+  .quote{border-left:3px solid var(--warn);padding:8px 18px;font-style:italic;color:var(--muted);background:rgba(251,191,36,0.04);margin:14px 0;border-radius:0 6px 6px 0}
+  .tag{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace;letter-spacing:0.04em}
+  .check{color:var(--accent)}
+  .x{color:#f87171}
+</style>
+</head>
+<body>
+<div class="progress"><div id="prog"></div></div>
+<div class="deck" id="deck">
+
+<!-- 1. Title -->
+<section class="slide title-slide active">
+  <span class="pill">MIT Sloan Sports Analytics Conference · 2020</span>
+  <h1>Player Chemistry</h1>
+  <h1 style="color:var(--muted);font-weight:300">Striving for a Perfectly Balanced Soccer Team</h1>
+  <p class="sub">A walkthrough of the methodology — how mutual offensive &amp; defensive chemistry between any two soccer players can be measured from event data, predicted for pairs that have never played together, and used to build optimal-chemistry lineups.</p>
+  <div class="auth">
+    Lotte Bransen &amp; Jan Van Haaren · SciSports / KU Leuven<br>
+    Paper: <a href="https://www.janvanhaaren.be/assets/papers/mitssac-2020-chemistry.pdf" target="_blank">janvanhaaren.be/assets/papers/mitssac-2020-chemistry.pdf</a>
+  </div>
+</section>
+
+<!-- 2. The problem -->
+<section class="slide">
+  <span class="pill amber">The motivation</span>
+  <h2>Why &ldquo;chemistry&rdquo; matters in recruitment</h2>
+  <div class="grid cols-2">
+    <div>
+      <p>Liverpool signed <strong>Andy Carroll</strong> and <strong>Luis Suárez</strong> on the same day in January 2011.</p>
+      <ul>
+        <li>Carroll had scored 11 in 19 for Newcastle &mdash; <strong>6 in 44</strong> for Liverpool.</li>
+        <li>Suárez gelled with the players around him &mdash; <strong>69 in 110</strong>.</li>
+      </ul>
+      <div class="quote">Carroll was a target-man thriving on crosses; Liverpool didn't play that way. The squad couldn't accommodate his style.</div>
+      <p>Scouts evaluate <em>individual</em> quality. They mostly ignore how a signing will fit alongside the players already on the team.</p>
+    </div>
+    <div class="card">
+      <h3>The research question</h3>
+      <p style="font-size:22px;line-height:1.4;color:var(--ink);margin:0">How well does a team of soccer players gel together &mdash; and can we predict it for players who have never played together?</p>
+      <p style="margin-top:18px"><strong>Observational setting</strong> &mdash; help a manager pick the best line-up.<br><strong>Predictive setting</strong> &mdash; help a scout assess a transfer target.</p>
+      <p class="muted" style="margin-top:18px"><em>Core assumption:</em> two players with high mutual chemistry perform better than two with low chemistry, all else equal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Contributions -->
+<section class="slide">
+  <span class="pill">Four contributions</span>
+  <h2>What the paper delivers</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>1 · Measure</h3>
+      <p>Two novel metrics for a pair of players: <strong>Joint Offensive Impact (JOI)</strong> and <strong>Joint Defensive Impact (JDI)</strong>, built on top of the VAEP action-value framework.</p>
+    </div>
+    <div class="card">
+      <h3>2 · Predict</h3>
+      <p>Two CatBoost regression models predict JOI / JDI for any pair &mdash; even pairs who have <em>never</em> played together.</p>
+    </div>
+    <div class="card">
+      <h3>3 · Assemble</h3>
+      <p>A <strong>Team Builder</strong> solves a mixed-integer program to select 11 players that maximize the sum of mutual chemistries.</p>
+    </div>
+    <div class="card">
+      <h3>4 · Demonstrate</h3>
+      <p>Applied across <strong>361 seasons</strong> in <strong>106 competitions</strong>, with three use cases: a Man City centre-back search, Real Madrid's right wing, and Hakim Ziyech's next club.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Dataset -->
+<section class="slide">
+  <span class="pill green">Data</span>
+  <h2>The dataset at a glance</h2>
+  <div class="grid cols-2">
+    <div>
+      <h3>Sources</h3>
+      <ul>
+        <li><strong>Wyscout</strong> match event data (on-the-ball actions) since the 2015/2016 season. <a href="https://apidocs.wyscout.com/" target="_blank">apidocs.wyscout.com</a></li>
+        <li><strong>SciSports</strong> ability &amp; style indicators: <em>SciSkill</em>, <em>Potential</em>, 22 <em>Player Roles</em>, and four <em>Physical Performance Indicators</em> (ground/air duel strength, speed, work rate).</li>
+        <li>Personal data: age, height, weight, nationality, mother tongue, region/subregion, preferred foot, position.</li>
+      </ul>
+      <h3 style="margin-top:18px">Pairwise enrichments</h3>
+      <ul>
+        <li>Same region / language / competition flags.</li>
+        <li>Count of matches played together ahead of the season.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Scale</h3>
+      <table>
+        <tbody>
+          <tr><td>Competitions</td><td style="text-align:right"><strong>106</strong></td></tr>
+          <tr><td>Seasons</td><td style="text-align:right"><strong>361</strong></td></tr>
+          <tr><td>Matches</td><td style="text-align:right"><strong>106,496</strong></td></tr>
+          <tr><td>Teams</td><td style="text-align:right"><strong>2,154</strong></td></tr>
+          <tr><td>Players</td><td style="text-align:right"><strong>38,447</strong></td></tr>
+          <tr><td>Player-season combos</td><td style="text-align:right"><strong>97,491</strong></td></tr>
+          <tr><td>Nationalities</td><td style="text-align:right">190</td></tr>
+          <tr><td>Mother tongues</td><td style="text-align:right">68</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 5. SPADL + VAEP -->
+<section class="slide">
+  <span class="pill">Foundations</span>
+  <h2>SPADL and VAEP — the building blocks</h2>
+  <div class="grid cols-2">
+    <div>
+      <h3>SPADL representation</h3>
+      <p>Raw event feeds (Wyscout, Opta, StatsBomb) are converted into a unified <strong>SPADL</strong> format with the <a href="https://github.com/ML-KULeuven/socceraction" target="_blank"><code>socceraction</code></a> Python package.</p>
+      <p>Each action carries: match id, team id, player id, time, start &amp; end location, result (success/fail), body part, and one of five types &mdash; <em>pass, cross, dribble, take-on, shot</em>.</p>
+    </div>
+    <div>
+      <h3>VAEP action values</h3>
+      <p><strong>Valuing Actions by Estimating Probabilities</strong> rewards each on-the-ball action by how it shifts the team's probability of scoring and conceding in the next few actions.</p>
+      <p>The reward can be positive (a smart progressive pass) or negative (a giveaway). Every interaction in the dataset gets a VAEP score.</p>
+      <p class="muted" style="margin-top:14px">Reference: Decroos et al., &ldquo;Actions Speak Louder than Goals,&rdquo; KDD 2019. Code: <a href="https://github.com/ML-KULeuven/socceraction" target="_blank">socceraction</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. JOI concept -->
+<section class="slide">
+  <span class="pill green">Metric 1</span>
+  <h2>Joint Offensive Impact (JOI)</h2>
+  <p class="lead">How much do two players together raise the chance of their team scoring?</p>
+  <h3>The unit: an interaction</h3>
+  <p>An <em>interaction</em> between players $p$ and $q$ in match $m$ is two <strong>consecutive</strong> actions, one by each player:</p>
+  <div class="formula">
+    $$I_j^m(p,q) = (a_i^{\,p},\ a_{i+1}^{\,q})$$
+  </div>
+  <p>Examples: $p$ passes &rarr; $q$ controls; $p$ crosses &rarr; $q$ shoots; $p$ dribbles &rarr; $q$ takes on a defender.</p>
+  <h3 style="margin-top:18px">Score the interaction</h3>
+  <p>Sum the VAEP value of the two constituent actions:</p>
+  <div class="formula">
+    $$VAEP(I_j^m(p,q)) = VAEP(a_i^{\,p}) + VAEP(a_{i+1}^{\,q})$$
+  </div>
+</section>
+
+<!-- 7. JOI aggregation -->
+<section class="slide">
+  <span class="pill green">Metric 1 (cont.)</span>
+  <h2>JOI per 90</h2>
+  <p>Match-level JOI sums over both orderings — $p\to q$ and $q\to p$:</p>
+  <div class="formula">
+    $$JOI_m(p,q) = \sum_k VAEP\bigl(I_k^m(p,q)\bigr) + \sum_l VAEP\bigl(I_l^m(q,p)\bigr)$$
+  </div>
+  <p>To compare pairs who shared the pitch for different amounts of time, normalise to 90 minutes of joint play in a season:</p>
+  <div class="formula">
+    $$JOI90(p,q) = \sum_m JOI_m(p,q)\ \cdot\ \frac{90}{\sum_m MINS_m(p,q)}$$
+  </div>
+  <p class="muted">$MINS_m(p,q)$ &mdash; minutes both players were on the pitch in match $m$.</p>
+  <div class="card" style="margin-top:18px">
+    <h3>Top-ranked pair in the dataset</h3>
+    <p>Mohamed Salah &mdash; Roberto Firmino, Liverpool, 2017/2018 UEFA Champions League. <strong>JOI90 = 0.7077</strong>.</p>
+  </div>
+</section>
+
+<!-- 8. JDI concept -->
+<section class="slide">
+  <span class="pill green">Metric 2</span>
+  <h2>Joint Defensive Impact (JDI)</h2>
+  <p class="lead">Event data only describes what <em>happened</em>, not what defenders <em>prevented</em>. JDI works around that.</p>
+  <h3>The idea</h3>
+  <p>When an opponent underperforms their <em>expected</em> offensive impact, the pairs of players responsible for defending that opponent likely did well.</p>
+  <p>JDI for pair $(p,q)$ against opponent $o$ has three pieces:</p>
+  <ol>
+    <li><strong>Offensive impact above/below expectation</strong> for the opponent.</li>
+    <li><strong>Responsibility share</strong> &mdash; how much guarding $o$ falls on the pair, based on default positions.</li>
+    <li><strong>Aggregation</strong> &mdash; weighted by minutes the trio shared the pitch.</li>
+  </ol>
+</section>
+
+<!-- 9. JDI expectation -->
+<section class="slide">
+  <span class="pill green">Metric 2 · Step 1</span>
+  <h2>Offensive impact, expected and actual</h2>
+  <h3>Actual offensive impact for opponent $p$ in match $m$</h3>
+  <div class="formula">
+    $$OI_m(p) = \sum_k VAEP\bigl(a_k^{\,p}\bigr)$$
+  </div>
+  <p class="muted">Summed over the player's passes, crosses, dribbles, take-ons, and shots in $m$.</p>
+  <h3 style="margin-top:14px">Expected offensive impact</h3>
+  <p>Average per-90 OI across that player's earlier matches in the same season:</p>
+  <div class="formula">
+    $$E[OI_m(p)] = \sum_{1}^{m-1} OI_m(p)\ \cdot\ \frac{90}{\sum_{1}^{m-1} MINS_m(p)}$$
+  </div>
+  <p>For players with fewer than <strong>700 minutes</strong> (start of season, returning from injury), the expectation is a <strong>Bayesian blend</strong>: a position-specific prior (the average per-90 OI for that position) weighted against the computed estimate, with weights linear in minutes played.</p>
+</section>
+
+<!-- 10. JDI responsibility grid -->
+<section class="slide">
+  <span class="pill green">Metric 2 · Step 2</span>
+  <h2>Responsibility share — who is guarding whom?</h2>
+  <p>Without tracking data, the paper uses each player's <strong>default position</strong> on a 5&times;5 grid (mapped to <a href="https://apidocs.wyscout.com/matches-wyid-events#6-details-of-formations-object" target="_blank">Wyscout's formation positions</a>):</p>
+  <div class="pitch">
+    <div class="pos" style="left:10%;top:14%">LW Fwd</div>
+    <div class="pos" style="left:50%;top:14%">Striker</div>
+    <div class="pos" style="left:90%;top:14%">RW Fwd</div>
+    <div class="pos" style="left:30%;top:32%">LAM</div>
+    <div class="pos" style="left:50%;top:32%">2nd&nbsp;Striker</div>
+    <div class="pos" style="left:70%;top:32%">RAM</div>
+    <div class="pos" style="left:10%;top:50%">LW</div>
+    <div class="pos" style="left:30%;top:50%">LCM</div>
+    <div class="pos" style="left:70%;top:50%">RCM</div>
+    <div class="pos" style="left:90%;top:50%">RW</div>
+    <div class="pos" style="left:10%;top:68%">LWB</div>
+    <div class="pos" style="left:30%;top:68%">LDM</div>
+    <div class="pos" style="left:50%;top:68%">DM</div>
+    <div class="pos" style="left:70%;top:68%">RDM</div>
+    <div class="pos" style="left:90%;top:68%">RWB</div>
+    <div class="pos" style="left:10%;top:86%">LB</div>
+    <div class="pos" style="left:30%;top:86%">LCB</div>
+    <div class="pos" style="left:50%;top:86%">CB</div>
+    <div class="pos" style="left:70%;top:86%">RCB</div>
+    <div class="pos" style="left:90%;top:86%">RB</div>
+  </div>
+  <p>Individual responsibility is inversely proportional to Euclidean distance on the grid; the pair's share is the mean of the two:</p>
+  <div class="formula">
+    $$RESP_m(p,q,o) = \tfrac{1}{2}\bigl(RESP_m(p,o) + RESP_m(q,o)\bigr)$$
+  </div>
+</section>
+
+<!-- 11. JDI aggregation -->
+<section class="slide">
+  <span class="pill green">Metric 2 · Step 3</span>
+  <h2>JDI per 90</h2>
+  <p>Combine everything: for each opposing player $o$, multiply (expectation gap) &times; (responsibility share) &times; (minutes weight):</p>
+  <div class="formula">
+    $$JDI_m(p,q) = \sum_o \Bigl[\bigl(E[OI_m(o)] - OI_m(o)\bigr) \cdot RESP_m(p,q,o) \cdot \tfrac{MINS_m(p,q,o)}{90}\Bigr]$$
+  </div>
+  <p>Then normalise to per-90 over the season:</p>
+  <div class="formula">
+    $$JDI90(p,q) = \sum_m JDI_m(p,q)\ \cdot\ \frac{90}{\sum_m MINS_m(p,q)}$$
+  </div>
+  <p class="muted">A positive JDI means the pair has, on aggregate, kept opponents in their defensive zone <em>below</em> the opponents' season average.</p>
+</section>
+
+<!-- 12. Prediction setup -->
+<section class="slide">
+  <span class="pill">Prediction</span>
+  <h2>From measurement to prediction</h2>
+  <p class="lead">JOI90 and JDI90 only work for pairs who have already shared enough minutes. To evaluate a transfer target who has never played with the team, the paper trains regression models.</p>
+  <h3>Feature vector per player</h3>
+  <div class="grid cols-2">
+    <div>
+      <ul>
+        <li>Age, position line (GK/DEF/MID/FWD), height, weight</li>
+        <li>Nationality, region, subregion, mother tongue</li>
+        <li>SciSports <strong>Physical Performance Indicators</strong>: ground duel strength, air duel strength, speed, work rate</li>
+        <li>Scores for each of <strong>22 Player Roles</strong> (e.g.&nbsp;Mobile Striker, Deep-Lying Playmaker, Ball-Playing Defender, Holding Midfielder, Ball-Winning Defender)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Pair-level features (added on top)</h3>
+      <ul>
+        <li>Same nationality / mother tongue / region / subregion</li>
+        <li>Number of matches played together before the season</li>
+        <li>Concatenated feature vectors of both players</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Training -->
+<section class="slide">
+  <span class="pill">Prediction</span>
+  <h2>Training the chemistry models</h2>
+  <div class="grid cols-2">
+    <div>
+      <h3>Splits</h3>
+      <table>
+        <tbody>
+          <tr><td>Train</td><td>2015/16 &ndash; 2016/17</td><td style="text-align:right">355,671 pairs</td></tr>
+          <tr><td>Validation</td><td>2017/18</td><td style="text-align:right">185,927 pairs</td></tr>
+          <tr><td>Test</td><td>2018/19 &ndash; 2019/20*</td><td style="text-align:right">234,408 pairs</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:13px">*through 10 Dec 2019. Includes only pairs with at least 700 joint minutes.</p>
+      <h3 style="margin-top:18px">Algorithm</h3>
+      <p><a href="https://github.com/catboost/catboost" target="_blank">CatBoost</a> gradient boosting &mdash; handles categorical features natively. Hyperparameters tuned on the validation set by minimising RMSE.</p>
+      <ul>
+        <li>JOI model: <strong>500 trees, depth 7</strong></li>
+        <li>JDI model: <strong>1000 trees, depth 5</strong></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Test-set RMSE</h3>
+      <table>
+        <thead><tr><th></th><th>Baseline*</th><th>Model</th></tr></thead>
+        <tbody>
+          <tr><td>JOI</td><td>0.05448</td><td class="check"><strong>0.04464</strong></td></tr>
+          <tr><td>JDI</td><td>0.89075</td><td class="check"><strong>0.88906</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:13px">*Baseline predicts the train-set mean.</p>
+      <h3 style="margin-top:18px">Feature importances</h3>
+      <ul>
+        <li>Player-Role scores dominate (Mobile Striker, Deep-Lying Playmaker, Ball-Playing Defender for JOI; Holding Mid, Ball-Winning Defender for JDI).</li>
+        <li>Matches-played-together matters most for pairs with little shared history; effect flattens beyond ~50 matches.</li>
+        <li>Cultural features (same language, region) have <em>limited</em> predictive power &mdash; communicating with the feet beats communicating with words.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Team Builder -->
+<section class="slide">
+  <span class="pill">Application 1</span>
+  <h2>Team Builder — a mixed-integer program</h2>
+  <p>Given a squad and the predicted JOI/JDI for every pair, pick 11 players to maximise total chemistry:</p>
+  <div class="formula">
+    $$\max\ \sum_{p\in P}\sum_{q\in P} \bigl(\alpha\cdot E[JOI90(p,q)] + (1-\alpha)\cdot E[JDI90(p,q)]\bigr)\,x_p\,x_q$$
+  </div>
+  <div class="grid cols-2">
+    <div>
+      <h3>Constraints</h3>
+      <ul>
+        <li>$\sum_p x_p = 11$ &mdash; exactly 11 players</li>
+        <li>$\sum_p GKP_p\,x_p = 1$ &mdash; one goalkeeper</li>
+        <li>$3 \le \sum_p DEF_p\,x_p \le 5$</li>
+        <li>$3 \le \sum_p MID_p\,x_p \le 5$</li>
+        <li>$1 \le \sum_p FWD_p\,x_p \le 3$</li>
+      </ul>
+      <p>$\alpha$ trades off offensive vs defensive chemistry.</p>
+    </div>
+    <div>
+      <h3>Solver</h3>
+      <p>Implemented with the <a href="https://github.com/coin-or/pulp" target="_blank">PuLP</a> Python package (a wrapper over COIN-OR CBC / Gurobi / CPLEX).</p>
+      <p>To pin specific players (e.g.&nbsp;&ldquo;include Ziyech&rdquo;), add an additional constraint forcing $\sum_{p\in P_T} x_p = 10$ alongside a forced inclusion.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Observations -->
+<section class="slide">
+  <span class="pill">What it found</span>
+  <h2>Three observations from the metrics</h2>
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>Top JOI90 partnership</h3>
+      <p>Salah &amp; Firmino at Liverpool in the 2017/18 Champions League run &mdash; <strong>0.7077</strong> JOI90, ahead of Suárez &amp; Messi (Barça 15/16) and Nagasato &amp; Kerr (Chicago Red Stars NWSL 2019).</p>
+    </div>
+    <div class="card">
+      <h3>Liverpool 18/19</h3>
+      <p>Visualising mutual chemistry on the pitch shows the strongest offensive links run between the front three and the two full-backs Robertson and Alexander-Arnold.</p>
+    </div>
+    <div class="card">
+      <h3>Özil's decline</h3>
+      <p>Özil's top-5 JOI90 partnerships at Arsenal collapsed after Alexis Sánchez left in early 2018 &mdash; below the average Premier League side by 2019/20.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16. Use cases -->
+<section class="slide">
+  <span class="pill">Use cases</span>
+  <h2>Three recruitment questions</h2>
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>Man City CB</h3>
+      <p>With Kompany gone and Laporte injured, which of Alderweireld, Koulibaly, Škriniar best fits?</p>
+      <p><strong>Defensive chemistry</strong>: Koulibaly fits best with the defensive compartment.</p>
+      <p><strong>Offensive chemistry</strong> with the front line: Alderweireld &mdash; his long-passing range plus 41 Belgium caps alongside De Bruyne.</p>
+    </div>
+    <div class="card">
+      <h3>Real Madrid RW</h3>
+      <p>Bale vs Rodrygo vs Vinícius Júnior at the start of 2019/20.</p>
+      <p>Bale has the highest predicted chemistry <em>now</em>. As more matches accumulate, Vinícius is projected to overtake Bale around 20 extra matches, Rodrygo around 40.</p>
+    </div>
+    <div class="card">
+      <h3>Ziyech's next club</h3>
+      <p>Step 1: filter to clubs likely to give Ziyech minutes, develop his SciSkill, and afford him &rarr; Inter, Roma, Chelsea, Bayern, Arsenal.</p>
+      <p>Step 2: run Team Builder forcing him into each squad. <strong>Bayern Munich</strong> maximises his offensive chemistry.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17. Data sources -->
+<section class="slide">
+  <span class="pill amber">If you want to recreate this</span>
+  <h2>Where the data and code come from</h2>
+  <div class="grid cols-2">
+    <div>
+      <h3>Event data</h3>
+      <ul>
+        <li><a href="https://www.wyscout.com/" target="_blank">Wyscout</a> — commercial event data. <a href="https://apidocs.wyscout.com/" target="_blank">API docs</a>. Hudl bought Wyscout in 2022; data is now part of Hudl Statsbomb's offering.</li>
+        <li><strong>Free alternative</strong>: the <a href="https://figshare.com/collections/Soccer_match_event_dataset/4415000" target="_blank">Wyscout Public Dataset</a> on Figshare — 1,941 matches across 5 leagues + Euro 2016 + World Cup 2018.</li>
+        <li><strong>Free alternative</strong>: <a href="https://github.com/statsbomb/open-data" target="_blank">StatsBomb Open Data</a> — convertible to SPADL by <code>socceraction</code>.</li>
+      </ul>
+      <h3 style="margin-top:18px">Action representation &amp; VAEP</h3>
+      <ul>
+        <li><a href="https://github.com/ML-KULeuven/socceraction" target="_blank">github.com/ML-KULeuven/socceraction</a> — SPADL converters, VAEP model, public-data tutorials.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Player attributes (proprietary)</h3>
+      <ul>
+        <li><strong>SciSkill / Potential</strong> — SciSports proprietary ratings. <a href="https://www.scisports.com/sciskill-index-why-and-how/" target="_blank">Explainer</a>.</li>
+        <li><strong>22 Player Roles</strong> — Aalbers &amp; Van Haaren, <a href="https://dtai.cs.kuleuven.be/events/MLSA18/" target="_blank">MLSA 2018</a>.</li>
+        <li><strong>Physical Performance Indicators</strong> — duel strength, speed, work rate (unpublished as of paper).</li>
+      </ul>
+      <h3 style="margin-top:18px">Replacements if you don't have SciSports</h3>
+      <ul>
+        <li>Derive roles yourself from event clusters (k-means on action-rate vectors) or use FBref/Transfermarkt positions.</li>
+        <li>Approximate physical indicators from event proxies: duels won %, sprint distance (if tracking available).</li>
+      </ul>
+      <h3 style="margin-top:18px">Modelling</h3>
+      <ul>
+        <li><a href="https://github.com/catboost/catboost" target="_blank">CatBoost</a> for the prediction models.</li>
+        <li><a href="https://github.com/coin-or/pulp" target="_blank">PuLP</a> for the Team Builder MIP.</li>
+        <li>Full ranked outputs across all seasons: <a href="https://github.com/SciSports-Labs/player-chemistry" target="_blank">SciSports-Labs/player-chemistry</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18. How to recreate - pipeline -->
+<section class="slide">
+  <span class="pill amber">Recipe</span>
+  <h2>End-to-end pipeline</h2>
+  <ol class="steps">
+    <li><strong>Ingest events.</strong> Pull a season of match events (Wyscout / StatsBomb open data / Hudl). For each match you need actions with <em>match id, team id, player id, timestamp, x/y start, x/y end, type, result, body part</em>, plus lineups with positions and minutes played.</li>
+    <li><strong>Convert to SPADL.</strong> Use <code>socceraction.spadl.from_wyscout</code> or <code>from_statsbomb</code>. This normalises action types to the five SPADL primitives.</li>
+    <li><strong>Train VAEP.</strong> Run the <code>socceraction.vaep</code> notebooks. You get a per-action <code>vaep_value</code> column (offensive + defensive value).</li>
+    <li><strong>Compute JOI per match.</strong> For every pair $(p,q)$ that shared the pitch, scan the action sequence and sum VAEP over consecutive-action pairs $(a_i^p, a_{i+1}^q)$ in both orderings. Aggregate to a season per-90.</li>
+    <li><strong>Compute opponent expected OI.</strong> For each player, compute season-running average OI per 90 across the matches that have already been played. Apply the 700-minute Bayesian blend with a position-prior for cold starts.</li>
+    <li><strong>Build responsibility shares.</strong> Map each player's default position to the 5&times;5 grid. For each (defending pair, attacker) trio in a match, compute inverse-Euclidean responsibility, then average over the pair.</li>
+    <li><strong>Compute JDI per match.</strong> $JDI_m(p,q) = \sum_o (E[OI_m(o)] - OI_m(o)) \cdot RESP \cdot \tfrac{MINS}{90}$, normalised to per-90 across the season.</li>
+    <li><strong>Build feature vectors.</strong> One per pair: concatenated player features (age, height, weight, position, role scores, physical indicators) plus pair features (same nationality, same mother tongue, matches played together).</li>
+    <li><strong>Train CatBoost models.</strong> Two regressors with JOI90 and JDI90 as labels. Train on early seasons, validate on a held-out season, report RMSE on the most recent. Filter to pairs with $\ge 700$ joint minutes per the paper.</li>
+    <li><strong>Run Team Builder.</strong> Predict JOI/JDI for every pair in a candidate squad, then solve the MIP with PuLP using the constraints on slide 14.</li>
+  </ol>
+</section>
+
+<!-- 19. Repo skeleton -->
+<section class="slide">
+  <span class="pill amber">Recipe</span>
+  <h2>Skeleton repo layout</h2>
+  <pre><code>player-chemistry/
+├── data/
+│   ├── raw/                  # original event feeds (Wyscout / StatsBomb)
+│   └── spadl/                # parquet, one file per competition-season
+├── notebooks/
+│   ├── 01_load_events.ipynb       # raw -> SPADL via socceraction
+│   ├── 02_train_vaep.ipynb        # learn the VAEP model
+│   ├── 03_compute_joi.ipynb       # consecutive-action pairs -> JOI90
+│   ├── 04_compute_jdi.ipynb       # expected OI + responsibility -> JDI90
+│   ├── 05_features.ipynb          # build per-pair feature vectors
+│   ├── 06_train_models.ipynb      # CatBoost for JOI and JDI
+│   └── 07_team_builder.ipynb      # PuLP mixed-integer program
+├── chemistry/
+│   ├── joi.py                # JOI(p,q,match), JOI90(p,q,season)
+│   ├── jdi.py                # responsibility grid, expected OI, JDI90
+│   ├── features.py           # player + pair feature builders
+│   ├── models.py             # train / predict / persist CatBoost
+│   └── teambuilder.py        # MIP wrapper around PuLP
+├── requirements.txt          # socceraction, catboost, pulp, pandas, numpy
+└── README.md
+</code></pre>
+  <h3 style="margin-top:18px">Minimum dependencies</h3>
+  <pre><code>pip install socceraction catboost pulp pandas numpy scikit-learn</code></pre>
+</section>
+
+<!-- 20. Gotchas -->
+<section class="slide">
+  <span class="pill amber">Watch out for</span>
+  <h2>Gotchas when rebuilding</h2>
+  <div class="grid cols-2">
+    <div>
+      <h3>Data alignment</h3>
+      <ul>
+        <li>Calendar-year leagues (MLS, NWSL, Brazilian Serie A) are folded into the season ending in that year (so 2019 NWSL sits with 2018/19 European seasons).</li>
+        <li>Minutes shared on the pitch require you to merge substitutions, red cards and added time correctly &mdash; off-by-one minute errors compound across 100k+ pairs.</li>
+        <li>The 700-minute filter is significant; under it, the Bayesian prior dominates and JDI variance is high.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Substitutes for SciSports features</h3>
+      <ul>
+        <li>SciSkill / Potential / 22 Player Roles are proprietary. The paper says role scores are the most important features &mdash; you'll lose accuracy without them.</li>
+        <li>Practical proxies: cluster players by SPADL action-rate vectors (k-means with $k\approx 22$), or use Transfermarkt / FBref position tags as a coarse role.</li>
+        <li>For physical indicators, derive duel% and pressure intensity from events; speed and work rate need tracking data (StatsBomb 360 or a tracking provider).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Limitations the authors call out</h3>
+    <p>Metrics capture pairs, not trios or full units. JDI relies on opponents' expected OI being well-estimated &mdash; noisy for low-minute opponents. Future work: spatio-temporal tracking data for sharper defensive credit, and group-level chemistry beyond pairs.</p>
+  </div>
+</section>
+
+<!-- 21. References -->
+<section class="slide">
+  <span class="pill">References</span>
+  <h2>Key citations from the paper</h2>
+  <ul>
+    <li>Bransen &amp; Van Haaren (2020). <em>Player Chemistry: Striving for a Perfectly Balanced Soccer Team.</em> MIT Sloan Sports Analytics Conf. <a href="https://www.janvanhaaren.be/assets/papers/mitssac-2020-chemistry.pdf" target="_blank">PDF</a></li>
+    <li>Decroos, Bransen, Van Haaren &amp; Davis (2019). <em>Actions Speak Louder than Goals: Valuing Player Actions in Soccer.</em> KDD &rsquo;19. &mdash; the VAEP framework.</li>
+    <li>Cervone, D'Amour, Bornn &amp; Goldsbery (2014). <em>POINTWISE: Predicting Points and Valuing Decisions in Real Time with NBA Optical Tracking Data.</em> MIT Sloan &rsquo;14. &mdash; inspiration for action valuation.</li>
+    <li>Beal &amp; Ramchurn (2019). <em>Learning the Value of Teamwork to Form Efficient Teams.</em> StatsBomb Innovation in Football Conf. &mdash; inspiration for the Team Builder MIP.</li>
+    <li>Aalbers &amp; Van Haaren (2018). <em>Distinguishing Between Roles of Football Players in Play-by-play Match Event Data.</em> MLSA &rsquo;18. &mdash; the 22 Player Roles.</li>
+    <li>Aalbers (2016). <em>SciSkill Index &mdash; Why and How.</em> <a href="https://www.scisports.com/sciskill-index-why-and-how/" target="_blank">scisports.com</a></li>
+    <li>Prokhorenkova et al. (2018). <em>CatBoost: Unbiased Boosting with Categorical Features.</em> NeurIPS.</li>
+    <li>Goldberg (2017), Kuehn (2016), Maymin &amp; Shen (2013) &mdash; prior NBA chemistry / complementary-skill work.</li>
+  </ul>
+</section>
+
+<!-- 22. End -->
+<section class="slide title-slide">
+  <span class="pill green">Recap</span>
+  <h1>You now have the full recipe.</h1>
+  <p class="sub">Event data &rarr; SPADL &rarr; VAEP &rarr; JOI &amp; JDI per pair per 90 &rarr; CatBoost predictions for unseen pairs &rarr; MIP-based Team Builder. Every step is doable on public data once you replace SciSports's proprietary role and physical-indicator features with derived equivalents.</p>
+  <p class="muted" style="margin-top:36px;font-size:14px"><span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> to navigate &middot; <span class="kbd">Home</span> / <span class="kbd">End</span> to jump &middot; <span class="kbd">F</span> for fullscreen</p>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Previous">&larr;</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">22</span></span>
+  <button id="next" aria-label="Next">&rarr;</button>
+</div>
+<div class="footer-meta"><a href="../" style="color:inherit;border:none">&larr; Paper Summaries</a> &middot; Bransen &amp; Van Haaren &middot; MITSSAC 2020</div>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  const cur=document.getElementById('cur');
+  const tot=document.getElementById('tot');
+  const prog=document.getElementById('prog');
+  tot.textContent=slides.length;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    cur.textContent=i+1;
+    prog.style.width=((i+1)/slides.length*100)+'%';
+    location.hash='s'+(i+1);
+  }
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')show(i+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F'){
+      if(document.fullscreenElement)document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+  const m=location.hash.match(/^#s(\d+)/);
+  show(m?parseInt(m[1],10)-1:0);
+})();
+</script>
+</body>
+</html>
