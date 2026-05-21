@@ -600,19 +600,103 @@ window.MathJax = {
   </div>
 </section>
 
-<!-- 21. References -->
+<!-- 21. Reading the paper critically -->
+<section class="slide">
+  <span class="pill amber">Reading the paper carefully</span>
+  <h2>What JOI/JDI actually measure</h2>
+  <p class="lead">The paper is precise about its operating assumption: <em>&ldquo;two players who have high mutual chemistry perform better than two players who have low mutual chemistry, all other things being equal.&rdquo;</em> That phrase &mdash; <strong>all other things being equal</strong> &mdash; is the crux of the chemistry problem, and the metrics never operationalise it.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>JOI is joint productivity, not synergy</h3>
+      <p>JOI90 sums VAEP across a pair&rsquo;s consecutive actions, normalised per 90 shared minutes. There is <strong>no baseline subtraction for individual quality</strong>. Two elite forwards who share attacking minutes will post a high JOI whether or not they have synergy above what their individual abilities predict.</p>
+      <p class="muted" style="margin-top:8px;font-size:14px">Salah&ndash;Firmino top the 2017/18 UCL at JOI90 = 0.7077. How much of that is unique chemistry vs. two great forwards in a great attacking system? The metric can&rsquo;t tell us.</p>
+    </div>
+    <div class="card">
+      <h3>JDI prediction barely beats the baseline</h3>
+      <p>The paper trains a CatBoost regressor to predict JDI90 for unseen pairs. Test-set RMSE:</p>
+      <div class="formula">$$\text{RMSE}_{\text{model}} = 0.88906 \;\;\;\text{vs.}\;\;\; \text{RMSE}_{\text{baseline}} = 0.89075$$</div>
+      <p>A <strong>0.2% improvement</strong> over predicting the mean. Defensive chemistry is, by their own numbers, essentially unpredictable from features. JOI prediction is better (18% improvement) but most variance remains unexplained.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>And the cultural features &mdash; the most popular intuition &mdash; barely matter</h3>
+    <p>The authors note: same nationality, same mother tongue, same region <em>&ldquo;exhibit only limited predictive power in both models.&rdquo;</em> Their hypothesis: <em>&ldquo;it is more important that two players communicate well with their feet and that they have complementary playing styles.&rdquo;</em> The &ldquo;shared dressing-room language&rdquo; story does not survive contact with the data.</p>
+  </div>
+</section>
+
+<!-- 22. Related work that addresses the gap -->
+<section class="slide">
+  <span class="pill">Related research</span>
+  <h2>Frameworks that try to isolate synergy</h2>
+  <p class="lead">Other researchers &mdash; mostly in basketball, where lineup-rotation density makes regression identification feasible &mdash; have built frameworks that explicitly separate individual quality from teammate effects. These point at what a more honest &ldquo;chemistry&rdquo; measurement would look like.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Maymin, Maymin &amp; Shen (2013) &mdash; NBA SPM</h3>
+      <p><em>&ldquo;NBA Chemistry: Positive and Negative Synergies in Basketball.&rdquo;</em> Nested probit regressions over 4,718 games / 987,343 plays. Each player gets coefficients across scoring, rebounding, ball-handling jointly with a replacement-level baseline. They simulate full games to get individual PORP (point differential vs replacement), then:</p>
+      <div class="formula">$$\text{Synergy}(L) = \text{Sim}(L) - \sum_{p \in L} \text{PORP}(p)$$</div>
+      <p>The first explicit &ldquo;above sum-of-parts&rdquo; decomposition in pro sports. <a href="https://philipmaymin.com/papers/Maymin%20Maymin%20and%20Shen%20-%20NBA%20Chemistry%20-%20IJCSS.pdf" target="_blank">PDF</a></p>
+    </div>
+    <div class="card">
+      <h3>Kuehn (2016) &mdash; complementary skill sets</h3>
+      <p>MIT Sloan. A probabilistic possession model where event probabilities depend separately on individual skills <em>and</em> teammate complementarities. Conclusion: NBA teams systematically pay for individual output and under-value complementarity. <a href="https://www.sloansportsconference.com/research-papers/accounting-for-complementary-skill-sets-when-evaluating-nba-players-values-to-a-speci-ic-team" target="_blank">MIT Sloan</a></p>
+    </div>
+    <div class="card">
+      <h3>Beal, Changder, Norman &amp; Ramchurn (2020) &mdash; AAAI teamwork value</h3>
+      <p>Closest extension for football. Builds a directed weighted graph of inter-player passes, then values agents and <em>pairs</em> via network metrics &mdash; centrality, distance-from-event, and walk frequency &mdash; learned against match outcomes. Their <strong>&ldquo;interactional alignment&rdquo;</strong> rewards pairs whose value is strong <em>and</em> whose connections embed in the rest of the team.</p>
+      <p class="muted" style="font-size:14px;margin-top:6px">Validated on 64 games from the 2018 World Cup; up to 46% accuracy gain over singleton-only baselines. <a href="https://ojs.aaai.org/index.php/AAAI/article/view/6192" target="_blank">AAAI</a></p>
+    </div>
+    <div class="card">
+      <h3>American Soccer Analysis (2026) &mdash; career familiarity</h3>
+      <p>Brian Boer at ASA proposes a much simpler cohesion proxy: the running total of passes between players over their careers. Regressed against xG / xGA with player-quality and minutes-played controls. Acknowledges possession-heavy bias and survivorship bias; modest explanatory power but cheap to compute. <a href="https://www.americansocceranalysis.com/home/2025/1/12/chemistry-101" target="_blank">Chemistry 101</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 23. Back to the drawing board -->
+<section class="slide">
+  <span class="pill amber">Where this leaves us</span>
+  <h2>Back to the drawing board</h2>
+  <p class="lead">Re-reading the paper closely changes how you should use it. JOI/JDI are useful descriptive metrics &mdash; they surface the pairs who actually combine to produce on-ball value. They are <strong>not</strong> a measurement of synergy net of individual quality, and they were never built to answer questions like <em>&ldquo;does chemistry transfer from club to international?&rdquo;</em>.</p>
+  <div class="grid cols-2">
+    <div>
+      <h3>What you can&rsquo;t claim from JOI alone</h3>
+      <ul>
+        <li>That a pair has &ldquo;chemistry that exists at one team but not the other.&rdquo; JOI changes between contexts because <em>teammates&rsquo; quality changes, opposition strength changes, tactical role changes, score state changes</em> &mdash; and JOI has no controls for any of those.</li>
+        <li>That a player&rsquo;s per-90 VAEP drop from club to country reflects lost chemistry. It could equally reflect lost service, harder opposition, or a deeper role.</li>
+        <li>That cultural fit (nationality, language) drives chemistry &mdash; the paper&rsquo;s own results undercut that hypothesis.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What might actually work</h3>
+      <ul>
+        <li><strong>Network position, not network value.</strong> Compare a player&rsquo;s <em>centrality</em> in their club passing graph vs. their country graph. A player at the hub in one context and the periphery in the other tells the story visually, without pretending to isolate synergy.</li>
+        <li><strong>Interactional alignment</strong> (per Beal et al.). Score pairs by how their connections embed in the rest of the team. Closer to what fans mean by &ldquo;the team gels around them.&rdquo;</li>
+        <li><strong>Familiarity as a covariate, not the answer.</strong> Career pass counts between teammates are cheap and intuitive. Useful as a control when asking <em>&ldquo;does extra minutes-together predict joint output above what individual quality predicts?&rdquo;</em></li>
+        <li><strong>Accept that synergy may not be cleanly isolable</strong> from event data alone. Tracking data and lineup-rotation density are what make the basketball frameworks work. Football has neither in equal measure.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <p>Read JOI rankings as <strong>&ldquo;which pairs combined to produce value most efficiently per shared minute&rdquo;</strong> &mdash; not as evidence that chemistry, in the strong sense, caused the difference. That distinction is the whole point of going back to the drawing board.</p>
+  </div>
+</section>
+
+<!-- 24. References -->
 <section class="slide">
   <span class="pill">References</span>
-  <h2>Key citations from the paper</h2>
+  <h2>Key citations</h2>
   <ul>
-    <li>Bransen &amp; Van Haaren (2020). <em>Player Chemistry: Striving for a Perfectly Balanced Soccer Team.</em> MIT Sloan Sports Analytics Conf. <a href="https://www.janvanhaaren.be/assets/papers/mitssac-2020-chemistry.pdf" target="_blank">PDF</a></li>
+    <li>Bransen &amp; Van Haaren (2020). <em>Player Chemistry: Striving for a Perfectly Balanced Soccer Team.</em> MIT Sloan Sports Analytics Conf. <a href="https://www.janvanhaaren.be/assets/papers/mitssac-2020-chemistry.pdf" target="_blank">PDF</a> &middot; <a href="https://arxiv.org/abs/2003.01712" target="_blank">arXiv</a></li>
     <li>Decroos, Bransen, Van Haaren &amp; Davis (2019). <em>Actions Speak Louder than Goals: Valuing Player Actions in Soccer.</em> KDD &rsquo;19. &mdash; the VAEP framework.</li>
     <li>Cervone, D'Amour, Bornn &amp; Goldsbery (2014). <em>POINTWISE: Predicting Points and Valuing Decisions in Real Time with NBA Optical Tracking Data.</em> MIT Sloan &rsquo;14. &mdash; inspiration for action valuation.</li>
-    <li>Beal &amp; Ramchurn (2019). <em>Learning the Value of Teamwork to Form Efficient Teams.</em> StatsBomb Innovation in Football Conf. &mdash; inspiration for the Team Builder MIP.</li>
+    <li>Maymin, Maymin &amp; Shen (2013). <em>NBA Chemistry: Positive and Negative Synergies in Basketball.</em> Int. J. Computer Science in Sport. <a href="https://philipmaymin.com/papers/Maymin%20Maymin%20and%20Shen%20-%20NBA%20Chemistry%20-%20IJCSS.pdf" target="_blank">PDF</a></li>
+    <li>Kuehn (2016 / 2017). <em>Accounting for Complementary Skill Sets When Evaluating NBA Players&rsquo; Values to a Specific Team.</em> MIT Sloan; <em>Economic Inquiry</em>. <a href="https://www.sloansportsconference.com/research-papers/accounting-for-complementary-skill-sets-when-evaluating-nba-players-values-to-a-speci-ic-team" target="_blank">MIT Sloan</a></li>
+    <li>Beal, Changder, Norman &amp; Ramchurn (2020). <em>Learning the Value of Teamwork to Form Efficient Teams.</em> AAAI-20. <a href="https://ojs.aaai.org/index.php/AAAI/article/view/6192" target="_blank">AAAI</a></li>
+    <li>Cintia, Giannotti, Pappalardo, Pedreschi &amp; Malvaldi (2015). <em>The harsh rule of the goals: Data-driven performance indicators for football teams.</em> &mdash; H-indicator + Pezzali score (passing networks).</li>
+    <li>Goldberg (2017). <em>Evaluating Lineups and Complementary Play Styles in the NBA.</em> Harvard College thesis.</li>
+    <li>Boer (2026). <em>Chemistry 101.</em> American Soccer Analysis. <a href="https://www.americansocceranalysis.com/home/2025/1/12/chemistry-101" target="_blank">americansocceranalysis.com</a></li>
     <li>Aalbers &amp; Van Haaren (2018). <em>Distinguishing Between Roles of Football Players in Play-by-play Match Event Data.</em> MLSA &rsquo;18. &mdash; the 22 Player Roles.</li>
-    <li>Aalbers (2016). <em>SciSkill Index &mdash; Why and How.</em> <a href="https://www.scisports.com/sciskill-index-why-and-how/" target="_blank">scisports.com</a></li>
     <li>Prokhorenkova et al. (2018). <em>CatBoost: Unbiased Boosting with Categorical Features.</em> NeurIPS.</li>
-    <li>Goldberg (2017), Kuehn (2016), Maymin &amp; Shen (2013) &mdash; prior NBA chemistry / complementary-skill work.</li>
   </ul>
 </section>
 
