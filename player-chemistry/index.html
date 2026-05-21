@@ -681,7 +681,44 @@ window.MathJax = {
   </div>
 </section>
 
-<!-- 24. References -->
+<!-- 24. What the evidence says (follow-up to Back to the drawing board) -->
+<section class="slide">
+  <span class="pill green">Follow-up</span>
+  <h2>What the evidence actually says</h2>
+  <p class="lead">After the &ldquo;drawing board&rdquo; slide we ran the analysis anyway &mdash; carefully &mdash; on the StatsBomb open data we have. 109 dual-context players with both a club and an international footprint in the corpus, 40 of them clearing a 360-minute-per-side bar. Below is the most honest one-screen version of what we found.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>The regression result</h3>
+      <p>We regressed &Delta;<em>per-90 VAEP</em> (international minus club) on three chemistry deltas plus log minutes on each side. On the full 109-player sample, the &Delta;JOI top-5 coefficient is <strong>+0.379</strong> with t = <strong>+3.20</strong> &mdash; statistically meaningful. Centrality and embeddedness deltas are not.</p>
+      <div class="formula">$$\Delta\text{VAEP90} = 0.283 + 0.379\,\Delta\text{JOI}_5 + 0.230\,\Delta\text{centrality} + \ldots$$</div>
+      <p class="muted" style="font-size:13px">R&sup2; = 0.18. Tighten to the 40 players with &ge;360 min on each side and the JOI coefficient collapses to <strong>+0.058</strong> (t = 0.30). The signal is real on the full corpus, fragile to sample restriction. Chemistry signals together pick up roughly a fifth of the cross-context variance; the rest is role and opportunity.</p>
+    </div>
+    <div class="card">
+      <h3>The case that breaks the story</h3>
+      <p><strong>Patrik Schick</strong> over-performs at Czech Republic by <strong>+0.60</strong> VAEP/90 vs his Leverkusen 23/24 numbers &mdash; but his &Delta;JOI top-5 is <strong>&minus;0.70</strong> and his &Delta;embeddedness is <strong>&minus;3.69</strong>. The chemistry signals point the wrong way.</p>
+      <p>This is what makes the chemistry-as-explanation story fragile. A simple model (&ldquo;more shared output with top partners &rArr; higher individual production&rdquo;) predicts Schick should drop off for the Czechs, not surge. Role and opportunity dominate his case.</p>
+    </div>
+    <div class="card">
+      <h3>Storytelling candidates that hold up</h3>
+      <p>Five players cleared the consistency filter (&ge;540 min each side, &ge;2 of 3 chemistry deltas agreeing in sign with the VAEP delta):</p>
+      <ul style="margin:6px 0 0 18px;padding:0;font-size:14px">
+        <li><strong>Messi</strong> (Argentina vs Barcelona, &minus;0.59 VAEP/90 &mdash; all three signals agree)</li>
+        <li><strong>Demb&eacute;l&eacute;</strong> (France vs Barcelona, &minus;0.36 &mdash; JOI + embeddedness)</li>
+        <li><strong>Mbapp&eacute;</strong> (France vs PSG, &minus;0.36 &mdash; JOI + embeddedness)</li>
+        <li><strong>Fabi&aacute;n Ruiz</strong> (Spain vs PSG, <strong>+0.31</strong> &mdash; centrality + embeddedness)</li>
+        <li><strong>Busquets</strong> (Spain vs Barcelona, &minus;0.19 &mdash; centrality + embeddedness)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The 2026 preview &mdash; with caveats</h3>
+      <p>We also built a WC 2026 squad ranking from four signals (mean club centrality, intra-squad familiarity, shared-club density, observed pair JOI90). England leads on a composite z-score of <strong>+1.98</strong>, but 25 of the 48 squads carry a low-coverage warning &mdash; the open-club data is uneven (Barcelona, PSG, Leverkusen 23/24, Inter Miami).</p>
+      <p class="muted" style="font-size:13px">The cleanest single finding is Germany&rsquo;s Leverkusen 23/24 trio &mdash; Xhaka, Tah, Wirtz &mdash; with 2,500+ minutes of club-side chemistry going straight into Nagelsmann&rsquo;s setup. That one is robust to the coverage asymmetry; England&rsquo;s top spot is not.</p>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:16px;font-size:13px;font-style:italic">Honest summary: directional evidence on the JOI signal, weak-to-none on the network-position signals, role and opportunity doing most of the explanatory work. Chemistry is real but secondary in this corpus.</p>
+</section>
+
+<!-- 25. References -->
 <section class="slide">
   <span class="pill">References</span>
   <h2>Key citations</h2>
